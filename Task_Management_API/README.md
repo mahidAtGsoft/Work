@@ -87,6 +87,22 @@ pytest              # all tests
 pytest -k version   # e.g. only the optimistic-locking tests
 ```
 
+## Terminal demo client
+
+A menu-driven terminal UI that drives the running API (no Swagger clicking needed):
+
+```powershell
+uvicorn app.main:app                       # terminal 1
+python scripts/demo_tui.py                 # terminal 2: menus for users, projects, members, tasks, audit log
+python scripts/demo_tui.py --demo          # narrated walkthrough (press Enter between steps)
+python scripts/demo_tui.py --demo --auto   # same, no pauses
+```
+
+The walkthrough shows project/member setup, an optimistic-lock conflict between two users,
+8 simultaneous edits (exactly one wins), the audit trail, and the business-rule/integrity errors.
+For a clean start run `alembic downgrade base; alembic upgrade head` first.
+Set `API_URL` if the API is not on `http://localhost:8000`.
+
 ## Project layout
 
 ```
@@ -98,6 +114,7 @@ app/
   services/          Business logic and transactions
   api/deps.py        Dependency providers
   api/v1/            Routers
+scripts/             init_db.sql, demo_tui.py (terminal demo client)
 alembic/             Migrations
 tests/               Async integration tests
 docs/                Architecture and ER diagram
