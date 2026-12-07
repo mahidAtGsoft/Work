@@ -117,6 +117,22 @@ db/              schema.sql, seed.sql, migrations/
 tests/{unit,integration}/
 ```
 
+## Access control
+
+| Endpoint | Anonymous | Member | Admin |
+| :--- | :--- | :--- | :--- |
+| `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout` | allow | allow | allow |
+| `GET /users/me` | 401 | own | own |
+| `GET /tickets`, `GET /tickets/{id}`, `GET /tickets/{id}/events` | 401 | own tickets only | all |
+| `POST /tickets` | 401 | allow (owner = caller) | allow |
+| `POST /tickets/{id}/resolve` | 401 | own tickets only | any |
+| `POST /tickets/{id}/serve` | 401 | 403 | allow |
+| `GET /admin/team-stats`, `POST /admin/intake/run` | 401 | 403 | allow |
+
+* **401** = missing/invalid/expired token. **403** = logged in, wrong role.
+* Another member's ticket returns **404**, not 403, so ticket IDs can't be probed for existence.
+* Ownership is enforced in `TicketService` (not the routers), so no endpoint can forget it.
+
 ## 4. How to Run
 
 ### Prerequisites

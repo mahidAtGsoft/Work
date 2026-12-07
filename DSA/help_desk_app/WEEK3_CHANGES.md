@@ -83,19 +83,19 @@ help_desk_app/
 | `POST /auth/signup`, `/auth/login` | allow | allow | allow |
 | `GET /tickets` (list) | 401 | own only | all |
 | `POST /tickets` | 401 | allow | allow |
-| `GET /tickets/{id}` | 401 | own only (else 403 or 404) | any |
+| `GET /tickets/{id}` | 401 | own only (else **404**) | any |
 | `POST /tickets/{id}/resolve` | 401 | own only | any |
 | `POST /tickets/{id}/serve` (assign agent) | 401 | 403 | allow |
 | `GET /tickets/{id}/events` | 401 | own only | any |
-| `POST /intake/run` | 401 | 403 | allow |
+| `POST /admin/intake/run` | 401 | 403 | allow |
 | `GET /admin/team-stats` | 401 | 403 | allow |
 
-- [ ] `require_role("admin")` dependency
-- [ ] Ownership check inside `ticket_service` (not in the router) so it cannot be skipped
-- [ ] Decide and document 403 vs 404 for another user's ticket (404 avoids leaking that it exists)
+- [x] `require_role("admin")` dependency
+- [x] Ownership check inside `ticket_service` (not in the router) so it cannot be skipped
+- [x] Decide and document 403 vs 404 for another user's ticket (404 avoids leaking that it exists)
 - [x] Pydantic request schemas with `extra="forbid"` (stops mass assignment, e.g. a member sending `role` or `agent_id`)
 - [x] Response schemas that never include `password_hash`
-- [ ] Input validation: length limits on `issue`, positive ints for IDs, email format
+- [x] Input validation: length limits on `issue`, positive ints for IDs, email format
 - [ ] CORS: explicit origin allowlist from config (no `*` with credentials)
 - [ ] Rate limiting on `/auth/login` and `/auth/signup` (`slowapi`)
 - [ ] Parameterized SQL everywhere (already true, keep it that way)
@@ -108,18 +108,18 @@ help_desk_app/
 - [ ] Add `pytest`, `pytest-asyncio`, `pytest-cov`, `httpx` to `requirements-dev.txt`
 - [ ] **Test DB:** a separate database (or schema) created from `schema.sql`, with tables truncated or rolled back between tests. Tests must never touch the 50,000-row dev data.
 - [ ] Remove the hardcoded-count assertions that depend on the seed (`== 2500`, `== 20`) from CI-run tests, or keep them as an optional "seed check" marker
-- [ ] Fixtures: `db_pool`, `client` (httpx `AsyncClient` with the app), `admin_user`, `member_a`, `member_b`, `auth_headers(user)`
-- [ ] **Unit tests (services, repos mocked):** create, serve, resolve, already-resolved, not-found, invalid agent, role checks, ownership checks
-- [ ] **Auth unit tests:** hash and verify, token create and decode, expired token, tampered token, wrong password
+- [x] Fixtures: `db_pool`, `client` (httpx `AsyncClient` with the app), `admin_user`, `member_a`, `member_b`, `auth_headers(user)`
+- [x] **Unit tests (services, repos mocked):** create, serve, resolve, already-resolved, not-found, invalid agent, role checks, ownership checks
+- [x] **Auth unit tests:** hash and verify, token create and decode, expired token, tampered token, wrong password
 - [ ] **Integration/API tests:** signup, login, refresh, logout, full ticket lifecycle with audit events
-- [ ] **Security tests:**
-  - [ ] no token → 401 on every protected route
-  - [ ] bad or expired token → 401
-  - [ ] member hitting admin routes → 403
-  - [ ] member A reading, resolving or listing member B's ticket → 403/404 and absent from lists
-  - [ ] member sending `role` or `agent_id` in a body is rejected or ignored
+- [x] **Security tests:**
+  - [x] no token → 401 on every protected route
+  - [x] bad or expired token → 401
+  - [x] member hitting admin routes → 403
+  - [x] member A reading, resolving or listing member B's ticket → 403/404 and absent from lists
+  - [x] member sending `role` or `agent_id` in a body is rejected or ignored
 - [ ] Keep and adapt the existing transaction rollback test and intake concurrency and fault-isolation tests
-- [ ] **Lab 2:** seed an ownership bug (remove the owner check in `get_ticket`), show the failing test, fix it
+- [x] **Lab 2:** seed an ownership bug (remove the owner check in `_check_ownership`): 7 tests fail, restoring it makes all pass
 - [ ] Practice finding that bug with the debugger (breakpoint in the dependency and service chain)
 - [ ] Coverage gate: `pytest --cov=app/services --cov-fail-under=80`
 
