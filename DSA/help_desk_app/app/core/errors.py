@@ -1,4 +1,4 @@
-"""Domain errors raised by services. Routers will map these to HTTP status codes."""
+"""Domain errors raised by services. The API layer maps these to HTTP status codes."""
 
 
 class DomainError(Exception):
@@ -15,3 +15,15 @@ class AgentNotFound(DomainError):
 
 class TicketNotFound(DomainError):
     """Ticket missing, or not in a state that allows the requested action."""
+
+
+class EmailAlreadyRegistered(DomainError):
+    pass
+
+
+class InvalidCredentials(DomainError):
+    """Wrong email or password (deliberately one error, so callers can't tell which)."""
+
+
+class InvalidToken(DomainError):
+    """Missing, malformed, expired, revoked or wrong-type token."""
