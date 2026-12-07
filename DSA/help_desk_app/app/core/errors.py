@@ -27,3 +27,7 @@ class InvalidCredentials(DomainError):
 
 class InvalidToken(DomainError):
     """Missing, malformed, expired, revoked or wrong-type token."""
+
+
+class Forbidden(DomainError):
+    """Authenticated, but the role does not allow this action."""

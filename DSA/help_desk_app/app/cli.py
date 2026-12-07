@@ -7,7 +7,7 @@ import asyncio
 from app.core.db import create_pool
 from app.core.errors import AgentNotFound, CustomerNotFound, TicketNotFound
 from app.services.intake_service import IntakeService
-from app.services.ticket_service import TicketService
+from app.services.ticket_service import CLI_ADMIN, TicketService
 
 
 def read_int(prompt: str) -> int | None:
@@ -50,7 +50,7 @@ async def serve_ticket(tickets: TicketService) -> None:
     if ticket_id is None or agent_id is None:
         return
     try:
-        await tickets.serve_ticket(ticket_id, agent_id)
+        await tickets.serve_ticket(CLI_ADMIN, ticket_id, agent_id)
         print(f"Ticket #{ticket_id} is now in_progress with agent #{agent_id}.")
     except TicketNotFound:
         print(f"Ticket #{ticket_id} not found or not in 'open' status.")
@@ -63,7 +63,7 @@ async def resolve_ticket(tickets: TicketService) -> None:
     if ticket_id is None:
         return
     try:
-        await tickets.resolve_ticket(ticket_id)
+        await tickets.resolve_ticket(CLI_ADMIN, ticket_id)
         print(f"Resolved ticket #{ticket_id} (atomic transaction committed).")
     except TicketNotFound:
         print(f"Ticket #{ticket_id} not found or already resolved.")
@@ -73,7 +73,7 @@ async def view_ticket_events(tickets: TicketService) -> None:
     ticket_id = read_int("Ticket ID: ")
     if ticket_id is None:
         return
-    rows = await tickets.get_events(ticket_id)
+    rows = await tickets.get_events(CLI_ADMIN, ticket_id)
     if not rows:
         print(f"No events found for ticket #{ticket_id}.")
         return
@@ -97,7 +97,7 @@ async def trigger_async_intake(intake: IntakeService) -> None:
 
 
 async def show_team_stats(tickets: TicketService) -> None:
-    rows = await tickets.team_stats()
+    rows = await tickets.team_stats(CLI_ADMIN)
     print("\nTeam Performance:")
     for r in rows:
         avg_hours = r["avg_time"].total_seconds() / 3600

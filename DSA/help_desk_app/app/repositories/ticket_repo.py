@@ -17,6 +17,30 @@ async def list_open(conn: asyncpg.Connection, limit: int = 10) -> list[asyncpg.R
     )
 
 
+_TICKET_COLUMNS = "t.id, t.customer_id, t.agent_id, t.created_by, t.issue, t.status, t.created_at, t.resolved_at"
+
+
+async def get_by_id(conn: asyncpg.Connection, ticket_id: int) -> asyncpg.Record | None:
+    return await conn.fetchrow(f"SELECT {_TICKET_COLUMNS} FROM tickets t WHERE t.id = $1", ticket_id)
+
+
+async def list_tickets(
+    conn: asyncpg.Connection, owner_id: int | None, limit: int = 20, offset: int = 0
+) -> list[asyncpg.Record]:
+    """owner_id=None means every ticket (admin view); otherwise only that user's tickets."""
+    return await conn.fetch(
+        f"""
+        SELECT {_TICKET_COLUMNS} FROM tickets t
+        WHERE ($1::int IS NULL OR t.created_by = $1)
+        ORDER BY t.id DESC
+        LIMIT $2 OFFSET $3
+        """,
+        owner_id,
+        limit,
+        offset,
+    )
+
+
 async def insert(
     conn: asyncpg.Connection, customer_id: int, issue: str, created_by: int | None = None
 ) -> int:
