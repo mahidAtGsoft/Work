@@ -88,7 +88,7 @@ Resolving a ticket in `db/queries.sql` wraps `UPDATE tickets` and `INSERT INTO t
 
 ---
 
-## 3. Async Multi-Channel Intake (`async_intake.py`)
+## 3. Async Multi-Channel Intake (`app/intake/`, `app/services/intake_service.py`)
 
 Simulates ingesting tickets from three external channels (`email`: 1.0s, `chat`: 0.8s, `phone`: 1.2s), writes them to PostgreSQL using an `asyncpg` connection pool capped by `asyncio.Semaphore(5)`, and isolates channel failures via `asyncio.gather(..., return_exceptions=True)`.
 
@@ -103,6 +103,19 @@ Simulates ingesting tickets from three external channels (`email`: 1.0s, `chat`:
 * **CPU-bound work (does not help):** `asyncio` runs on a single thread (and Python is bound by the GIL). Heavy computation like image processing, encryption, or matrix math blocks the event loop and runs no faster—or slightly slower—than synchronous code; CPU-bound workloads require `multiprocessing` or native extensions instead.
 
 ---
+
+## Project layout (Week 3)
+```
+app/
+  core/          config, db pool, domain errors
+  repositories/  SQL only (ticket_repo, event_repo)
+  services/      business rules + transactions (ticket_service, intake_service)
+  intake/        channel strategies + factory
+  routers/ schemas/   (next: FastAPI layer)
+  cli.py         temporary front-end over the services
+db/              schema.sql, seed.sql, migrations/
+tests/{unit,integration}/
+```
 
 ## 4. How to Run
 
@@ -130,12 +143,18 @@ Simulates ingesting tickets from three external channels (`email`: 1.0s, `chat`:
 
 4. **Run the async intake benchmark & DB insert:**
    ```powershell
-   python async_intake.py
+   python -m app.intake
+   ```
+   Interactive CLI (temporary, until the API routers replace it): `python -m app.cli`
+
+   *Existing database from before Week 3?* Apply the auth schema once:
+   ```powershell
+   Get-Content db\migrations\001_users_and_ownership.sql | docker exec -i helpdesk_db psql -U postgres -d helpdesk
    ```
 
 5. **Run the test suite:**
    ```powershell
-   python -m pytest tests/test_db.py -v
+   python -m pytest tests/integration -v
    ```
 
    
