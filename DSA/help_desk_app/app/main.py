@@ -5,8 +5,16 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
 from app.core.db import create_pool
-from app.core.errors import EmailAlreadyRegistered, InvalidCredentials, InvalidToken
-from app.routers import auth, users
+from app.core.errors import (
+    AgentNotFound,
+    CustomerNotFound,
+    EmailAlreadyRegistered,
+    Forbidden,
+    InvalidCredentials,
+    InvalidToken,
+    TicketNotFound,
+)
+from app.routers import admin, auth, tickets, users
 
 
 def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
@@ -42,6 +50,16 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
         lambda request, exc: JSONResponse({"detail": "Email already registered"}, status_code=409),
     )
 
+    def _json(status_code: int, detail: str):
+        return lambda request, exc: JSONResponse({"detail": detail}, status_code=status_code)
+
+    app.add_exception_handler(Forbidden, _json(403, "Forbidden"))
+    app.add_exception_handler(TicketNotFound, _json(404, "Ticket not found"))
+    app.add_exception_handler(CustomerNotFound, _json(404, "Customer not found"))
+    app.add_exception_handler(AgentNotFound, _json(404, "Agent not found"))
+
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(tickets.router)
+    app.include_router(admin.router)
     return app
