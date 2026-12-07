@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
+    Index,
     DateTime,
     ForeignKey,
     Identity,
@@ -10,6 +11,7 @@ from sqlalchemy import (
     String,
     Text,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -17,7 +19,7 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.project import Project
-    from app.models.task import TaskAuditLog
+    from app.models.audit_log import TaskAuditLog
     from app.models.user import User
 
 
@@ -33,14 +35,25 @@ class Task(Base):
             name="ck_tasks_priority",
         ),
         CheckConstraint("version >= 1", name="ck_tasks_version_positive"),
+        Index(
+            "ix_tasks_project_status_created",
+            "project_id",
+            "status",
+            text("created_at DESC"),
+        ),
+        Index(
+            "ix_tasks_assignee_not_null",
+            "assignee_id",
+            postgresql_where=text("assignee_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
     project_id: Mapped[int] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), index=True, nullable=False
+        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
     )
     assignee_id: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)

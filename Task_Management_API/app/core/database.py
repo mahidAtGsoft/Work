@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 
+from sqlalchemy import BigInteger
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -19,7 +20,8 @@ AsyncSessionLocal = async_sessionmaker(
 
 
 class Base(DeclarativeBase):
-    pass
+    # Schema design specifies BIGINT keys; `version` opts out with an explicit Integer.
+    type_annotation_map = {int: BigInteger}
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
