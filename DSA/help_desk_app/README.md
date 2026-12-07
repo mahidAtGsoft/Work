@@ -145,6 +145,8 @@ tests/{unit,integration}/
    ```powershell
    python -m app.intake
    ```
+   API: set `JWT_SECRET` (see `.env.example`), then `uvicorn app.main:create_app --factory` and open `/docs`.
+   Create the first admin: `python -m app.create_admin admin@example.com`.
    Interactive CLI (temporary, until the API routers replace it): `python -m app.cli`
 
    *Existing database from before Week 3?* Apply the auth schema once:

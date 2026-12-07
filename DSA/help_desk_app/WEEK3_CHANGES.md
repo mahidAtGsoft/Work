@@ -62,15 +62,15 @@ help_desk_app/
 
 ## 3. Authentication
 
-- [ ] Hash passwords with bcrypt or argon2 (`passlib` or `argon2-cffi`). Never store plain text.
-- [ ] `POST /auth/signup`: validate email and password strength, reject duplicates, default role `member`
-- [ ] `POST /auth/login`: return an access token (about 15 min) and a refresh token (about 7 days)
-- [ ] `POST /auth/refresh`: rotate the refresh token and revoke the old one
-- [ ] `POST /auth/logout`: revoke the refresh token
-- [ ] `get_current_user` dependency: decode the JWT, check expiry and signature, and return **401** for a missing, invalid or expired token
-- [ ] `GET /users/me`
-- [ ] Secrets (`JWT_SECRET`, token lifetimes, DB URL) come from env vars via `core/config.py`. No hardcoded `postgres:password` in code.
-- [ ] Use identical error messages for "wrong email" and "wrong password" (no user enumeration)
+- [x] Hash passwords with bcrypt or argon2 (`passlib` or `argon2-cffi`). Never store plain text.
+- [x] `POST /auth/signup`: validate email and password strength, reject duplicates, default role `member`
+- [x] `POST /auth/login`: return an access token (about 15 min) and a refresh token (about 7 days)
+- [x] `POST /auth/refresh`: rotate the refresh token and revoke the old one
+- [x] `POST /auth/logout`: revoke the refresh token
+- [x] `get_current_user` dependency: decode the JWT, check expiry and signature, and return **401** for a missing, invalid or expired token
+- [x] `GET /users/me`
+- [x] Secrets (`JWT_SECRET`, token lifetimes, DB URL) come from env vars via `core/config.py`. No hardcoded `postgres:password` in code.
+- [x] Use identical error messages for "wrong email" and "wrong password" (no user enumeration)
 
 ---
 
@@ -93,8 +93,8 @@ help_desk_app/
 - [ ] `require_role("admin")` dependency
 - [ ] Ownership check inside `ticket_service` (not in the router) so it cannot be skipped
 - [ ] Decide and document 403 vs 404 for another user's ticket (404 avoids leaking that it exists)
-- [ ] Pydantic request schemas with `extra="forbid"` (stops mass assignment, e.g. a member sending `role` or `agent_id`)
-- [ ] Response schemas that never include `password_hash`
+- [x] Pydantic request schemas with `extra="forbid"` (stops mass assignment, e.g. a member sending `role` or `agent_id`)
+- [x] Response schemas that never include `password_hash`
 - [ ] Input validation: length limits on `issue`, positive ints for IDs, email format
 - [ ] CORS: explicit origin allowlist from config (no `*` with credentials)
 - [ ] Rate limiting on `/auth/login` and `/auth/signup` (`slowapi`)
