@@ -54,3 +54,56 @@ class FakeTokens:
         for r in self.rows.values():
             if r["user_id"] == user_id and r["revoked_at"] is None:
                 r["revoked_at"] = datetime.now(timezone.utc)
+
+
+class FakeTicketRepo:
+    def __init__(self):
+        self.rows: dict[int, dict] = {}
+
+    async def insert(self, conn, customer_id, issue, created_by=None):
+        tid = len(self.rows) + 1
+        self.rows[tid] = {
+            "id": tid, "customer_id": customer_id, "agent_id": None, "created_by": created_by,
+            "issue": issue, "status": "open", "created_at": datetime.now(timezone.utc), "resolved_at": None,
+        }
+        return tid
+
+    async def get_by_id(self, conn, ticket_id):
+        return self.rows.get(ticket_id)
+
+    async def list_tickets(self, conn, owner_id, limit=20, offset=0):
+        rows = [r for r in sorted(self.rows.values(), key=lambda r: -r["id"]) if owner_id is None or r["created_by"] == owner_id]
+        return rows[offset : offset + limit]
+
+    async def list_open(self, conn, limit=10):
+        return [r for r in self.rows.values() if r["status"] == "open"][:limit]
+
+    async def mark_in_progress(self, conn, ticket_id, agent_id):
+        row = self.rows.get(ticket_id)
+        if not row or row["status"] != "open":
+            return None
+        row["status"], row["agent_id"] = "in_progress", agent_id
+        return ticket_id
+
+    async def mark_resolved(self, conn, ticket_id):
+        row = self.rows.get(ticket_id)
+        if not row or row["status"] == "resolved":
+            return None
+        row["status"], row["resolved_at"] = "resolved", datetime.now(timezone.utc)
+        return {"id": ticket_id, "agent_id": row["agent_id"], "resolved_at": row["resolved_at"]}
+
+    async def team_stats(self, conn):
+        return []
+
+
+class FakeEventRepo:
+    def __init__(self):
+        self.events: list[dict] = []
+
+    async def add(self, conn, ticket_id, event_type, agent_id=None, created_at=None):
+        self.events.append(
+            {"ticket_id": ticket_id, "event_type": event_type, "agent": "System", "created_at": created_at or datetime.now(timezone.utc)}
+        )
+
+    async def list_for_ticket(self, conn, ticket_id):
+        return [e for e in self.events if e["ticket_id"] == ticket_id]
