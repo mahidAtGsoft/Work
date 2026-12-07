@@ -2,12 +2,11 @@ import pytest
 import pytest_asyncio
 import asyncpg
 
-from async_intake import (
-    DB_DSN,
-    run_sequential,
-    run_concurrent,
-    save_tickets_to_db,
-)
+from app.core.config import get_settings
+from app.services.intake_service import IntakeService
+from app.services.ticket_service import TicketService
+
+DB_DSN = get_settings().database_url
 
 
 @pytest_asyncio.fixture
@@ -138,9 +137,10 @@ async def test_resolve_ticket_transaction_commits_and_rolls_back(db_pool):
 
 
 @pytest.mark.asyncio
-async def test_async_intake_concurrency_and_fault_isolation():
-    seq_tickets, seq_time = await run_sequential()
-    conc_tickets, errors, conc_time = await run_concurrent()
+async def test_async_intake_concurrency_and_fault_isolation(db_pool):
+    intake = IntakeService(TicketService(db_pool))
+    seq_tickets, seq_time = await intake.run_sequential()
+    conc_tickets, errors, conc_time = await intake.run_concurrent()
 
     assert len(seq_tickets) == 8
     assert len(conc_tickets) == 8
@@ -148,7 +148,7 @@ async def test_async_intake_concurrency_and_fault_isolation():
     assert conc_time < seq_time
 
     # phone fails, email + chat still return their 6 tickets
-    partial_tickets, partial_errors, _ = await run_concurrent(fail_phone=True)
+    partial_tickets, partial_errors, _ = await intake.run_concurrent(frozenset({"phone"}))
     assert len(partial_tickets) == 6
     assert len(partial_errors) == 1
     assert "phone" in partial_errors[0]
@@ -156,11 +156,12 @@ async def test_async_intake_concurrency_and_fault_isolation():
 
 @pytest.mark.asyncio
 async def test_save_tickets_to_db(db_pool):
+    intake = IntakeService(TicketService(db_pool))
     sample = [
         {"customer_id": 1, "issue": "[test] async save 1"},
         {"customer_id": 2, "issue": "[test] async save 2"},
     ]
-    saved_ids = await save_tickets_to_db(db_pool, sample, max_concurrent=5)
+    saved_ids = await intake.save_tickets(sample, max_concurrent=5)
 
     try:
         assert len(saved_ids) == 2
