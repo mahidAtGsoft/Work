@@ -104,18 +104,74 @@ Simulates ingesting tickets from three external channels (`email`: 1.0s, `chat`:
 
 ---
 
-## Project layout (Week 3)
+## Architecture (Week 3)
+
+```mermaid
+flowchart TD
+    client["HTTP client"] --> routers["Routers<br/>auth, users, tickets, admin"]
+    cli["Operator CLI"] --> services
+    routers -. "Depends()" .-> deps["core/deps<br/>current user, role check, wiring"]
+    deps --> services
+    routers --> services["Services<br/>auth, ticket, intake<br/>rules, ownership, transactions"]
+    services --> repos["Repositories<br/>SQL only"]
+    repos --> db[("PostgreSQL")]
+    services --> channels["Intake channels<br/>email, chat, phone"]
+```
+
+Each layer only calls downwards. Services raise domain errors and know nothing about HTTP; `app/main.py` turns
+those errors into status codes. The reasoning behind the split is in [REFACTOR_NOTES.md](REFACTOR_NOTES.md).
+
 ```
 app/
-  core/          config, db pool, domain errors
-  repositories/  SQL only (ticket_repo, event_repo)
-  services/      business rules + transactions (ticket_service, intake_service)
+  routers/       HTTP only: parse input, call a service, return a schema
+  schemas/       request and response models
+  services/      business rules, ownership checks, transactions
+  repositories/  SQL only
+  core/          config, db pool, security, dependencies, rate limit, errors
   intake/        channel strategies + factory
-  routers/ schemas/   (next: FastAPI layer)
-  cli.py         temporary front-end over the services
+  main.py        app factory, error mapping, CORS
+  cli.py         operator CLI over the same services
 db/              schema.sql, seed.sql, migrations/
-tests/{unit,integration}/
+tests/{unit,api,integration}/
 ```
+
+## Authentication flow
+
+```mermaid
+sequenceDiagram
+    actor U as Client
+    participant A as API
+    participant D as Database
+
+    U->>A: POST /auth/signup (email, password)
+    A->>D: store argon2id hash, role = member
+    A-->>U: 201 (409 if the email is taken)
+
+    U->>A: POST /auth/login
+    A->>D: load user, verify password
+    A->>D: store SHA-256 of a new refresh token
+    A-->>U: access token (JWT, 15 min) + refresh token (7 days)
+
+    U->>A: request with Authorization: Bearer access token
+    A->>A: check signature and expiry
+    A->>D: reload user (active? current role?)
+    A-->>U: 200, or 401 (bad token), or 403 (wrong role)
+
+    Note over U,A: access token expires, next request gets 401
+    U->>A: POST /auth/refresh (refresh token)
+    A->>D: lock the token row, revoke it, store a new one
+    A-->>U: new access token + new refresh token
+
+    Note over U,D: if a revoked refresh token is sent again, all of that user's tokens are revoked
+
+    U->>A: POST /auth/logout (refresh token)
+    A->>D: revoke it
+    A-->>U: 204
+```
+
+* The access token is not stored on the server. After logout it keeps working until it expires (15 minutes at most),
+  unless the account is disabled.
+* The refresh token is random, not a JWT. Only its hash is stored, so a leaked database can't be used to log in with it.
 
 ## Access control
 

@@ -7,10 +7,10 @@
 ---
 
 ## 0. Decisions to make first
-- [ ] Web framework: **FastAPI** (keeps `asyncpg` and async intake working)
-- [ ] Roles: `admin` (everything, including serve/assign and team stats) and `member` (create tickets, see and resolve only their own)
-- [ ] Ownership rule: a ticket belongs to the user who created it (`tickets.created_by`)
-- [ ] Keep `main.py` CLI? Either delete it or keep it as a thin client. Recommended: delete it and move its logic into services.
+- [x] Web framework: **FastAPI** (keeps `asyncpg` and async intake working)
+- [x] Roles: `admin` (everything, including serve/assign and team stats) and `member` (create tickets, see and resolve only their own)
+- [x] Ownership rule: a ticket belongs to the user who created it (`tickets.created_by`)
+- [x] Keep `main.py` CLI? Either delete it or keep it as a thin client. Recommended: delete it and move its logic into services. Done: kept as a thin operator CLI in `app/cli.py`.
 
 ---
 
@@ -44,7 +44,7 @@ help_desk_app/
 - [x] **Factory:** a `build_fetchers()` or `get_service()` factory that wires the strategies and services
 - [x] **Transaction handling:** services own the transaction boundary (create, serve and resolve each run in one transaction with their audit event)
 - [x] Fix the **duplicate `undo_stack.append`** in `system.py` (`resolve_ticket` appends the record twice). Cover it with a test, or delete the in-memory class if it is no longer used.
-- [ ] **Lab 1 write-up:** a `REFACTOR_NOTES.md` listing each change as before → after → SOLID principle
+- [x] **Lab 1 write-up:** a `REFACTOR_NOTES.md` listing each change as before → after → SOLID principle
 
 ---
 
@@ -53,10 +53,10 @@ help_desk_app/
 - [x] Add `users` table: `id`, `email` (unique), `password_hash`, `role` (`CHECK role IN ('admin','member')`), `is_active`, `created_at`
 - [x] Add `tickets.created_by INTEGER REFERENCES users(id)` and index it
 - [x] Add `refresh_tokens` (or a stored token-jti) table: `id`, `user_id`, `token_hash`, `expires_at`, `revoked_at`
-- [ ] Update `ticket_events.event_type` CHECK if you add new events
+- [x] Update `ticket_events.event_type` CHECK if you add new events Not needed: no new event types.
 - [ ] Seed one admin and two members for dev and tests (never ship default passwords to prod)
 - [x] Put changes in `schema.sql` (or numbered migrations) so a fresh `docker compose up` builds everything
-- [ ] Backfill existing seeded tickets (`created_by` NULL for legacy rows, or assign to the seed admin)
+- [x] Backfill existing seeded tickets (`created_by` NULL for legacy rows, or assign to the seed admin) Done: legacy rows stay NULL, visible to admins only.
 
 ---
 
@@ -139,6 +139,8 @@ help_desk_app/
 
 ## 7. CI (GitHub Actions)
 
+_Deferred for now. The Week 3 acceptance list still asks for it._
+
 - [ ] `.github/workflows/ci.yml` on `pull_request` (and push to main)
 - [ ] Postgres as a service container, with the schema loaded before tests
 - [ ] Steps: checkout → setup-python (with pip cache) → install → **lint** (`ruff check`, optionally `ruff format --check`) → **tests with coverage gate**
@@ -151,12 +153,12 @@ help_desk_app/
 ## 8. Documentation (update `README.md`)
 
 - [x] Keep the existing Week 1 and 2 sections (ER diagram, benchmarks, async), but move the "How to Run" to the Docker-based flow
-- [ ] Add: architecture diagram (router → service → repository → DB)
-- [ ] Add: **auth flow diagram** (signup → hash → login → access + refresh → request → 401 → refresh → logout)
+- [x] Add: architecture diagram (router → service → repository → DB)
+- [x] Add: **auth flow diagram** (signup → hash → login → access + refresh → request → 401 → refresh → logout)
 - [x] Add: role and endpoint matrix (from section 4)
 - [x] Add: env var table, how to run tests and lint, how to run with docker compose
 - [x] Add: OWASP API Top 10 table
-- [ ] Link `REFACTOR_NOTES.md`
+- [x] Link `REFACTOR_NOTES.md`
 - [ ] Add a CI status badge
 
 ---
@@ -172,14 +174,14 @@ help_desk_app/
 
 ## Acceptance (copy to your supervisor)
 
-- [ ] Signup and login with hashed passwords and JWT access and refresh tokens
-- [ ] Admin and member roles with ownership checks
-- [ ] Routers → services → repositories, with DI
-- [ ] 401 and 403 covered by tests
-- [ ] ≥80% coverage on the service layer
-- [ ] `docker compose up` works on a clean machine
+- [x] Signup and login with hashed passwords and JWT access and refresh tokens
+- [x] Admin and member roles with ownership checks
+- [x] Routers → services → repositories, with DI
+- [x] 401 and 403 covered by tests
+- [x] ≥80% coverage on the service layer
+- [x] `docker compose up` works on a clean machine
 - [ ] GitHub Actions runs lint and tests on every PR and is green
-- [ ] README updated
+- [x] README updated
 
 ## Suggested build order
 1. Schema changes (section 2)
