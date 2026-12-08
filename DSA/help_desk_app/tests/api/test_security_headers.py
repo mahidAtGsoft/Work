@@ -39,3 +39,18 @@ async def test_no_cross_origin_access_by_default(settings):
 def test_wildcard_origin_is_rejected_at_startup(settings):
     with pytest.raises(RuntimeError):
         create_app(replace(settings, cors_origins=("*",)))
+
+
+# ---- rate limiting ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("path", ["/auth/login", "/auth/signup"])
+async def test_auth_routes_return_429_after_the_limit(settings, path):
+    app = create_app(replace(settings, auth_rate_limit=3), pool=FakePool())
+    async with app.router.lifespan_context(app):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            # empty bodies fail validation (422) but still count as attempts
+            codes = [(await c.post(path, json={})).status_code for _ in range(3)]
+            blocked = await c.post(path, json={})
+    assert codes == [422, 422, 422]
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0

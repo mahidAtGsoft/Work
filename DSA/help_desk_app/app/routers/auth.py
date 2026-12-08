@@ -1,18 +1,24 @@
 from fastapi import APIRouter, Depends, Response, status
 
 from app.core.deps import get_auth_service
+from app.core.rate_limit import limit_auth_attempts
 from app.schemas.auth import LoginRequest, RefreshRequest, SignupRequest, TokenResponse, UserOut
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/signup",
+    response_model=UserOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_auth_attempts)],
+)
 async def signup(body: SignupRequest, auth: AuthService = Depends(get_auth_service)):
     return dict(await auth.signup(body.email, body.password))
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(limit_auth_attempts)])
 async def login(body: LoginRequest, auth: AuthService = Depends(get_auth_service)):
     pair = await auth.login(body.email, body.password)
     return TokenResponse(access_token=pair.access_token, refresh_token=pair.refresh_token)

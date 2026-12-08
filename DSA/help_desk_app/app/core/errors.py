@@ -31,3 +31,9 @@ class InvalidToken(DomainError):
 
 class Forbidden(DomainError):
     """Authenticated, but the role does not allow this action."""
+
+
+class RateLimited(DomainError):
+    def __init__(self, retry_after: int):
+        super().__init__(f"retry after {retry_after}s")
+        self.retry_after = retry_after

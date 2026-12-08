@@ -13,8 +13,10 @@ from app.core.errors import (
     Forbidden,
     InvalidCredentials,
     InvalidToken,
+    RateLimited,
     TicketNotFound,
 )
+from app.core.rate_limit import RateLimiter
 from app.routers import admin, auth, tickets, users
 
 
@@ -35,6 +37,8 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
                 await app.state.pool.close()
 
     app = FastAPI(title="Help Desk API", lifespan=lifespan)
+
+    app.state.auth_limiter = RateLimiter(settings.auth_rate_limit, settings.auth_rate_window_seconds)
 
     if "*" in settings.cors_origins:
         raise RuntimeError("CORS_ORIGINS must list explicit origins, not '*'")
@@ -68,6 +72,15 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
     app.add_exception_handler(TicketNotFound, _json(404, "Ticket not found"))
     app.add_exception_handler(CustomerNotFound, _json(404, "Customer not found"))
     app.add_exception_handler(AgentNotFound, _json(404, "Agent not found"))
+
+    app.add_exception_handler(
+        RateLimited,
+        lambda request, exc: JSONResponse(
+            {"detail": "Too many attempts, try again later"},
+            status_code=429,
+            headers={"Retry-After": str(exc.retry_after)},
+        ),
+    )
 
     app.include_router(auth.router)
     app.include_router(users.router)
