@@ -38,8 +38,8 @@ help_desk_app/
 - [x] Create the folders above and move code out of `main.py` and `async_intake.py`
 - [x] **Repositories:** move every SQL string from `main.py` into `ticket_repo`, `event_repo` and `user_repo` (they take a connection and return plain data)
 - [x] **Services:** move the rules into `ticket_service` (create, serve, resolve, list, stats). These include the "only open tickets can be served" and "audit event written in the same transaction" rules.
-- [ ] **Routers:** thin handlers that parse input, call a service and return a schema. They hold no SQL and no business rules.
-- [ ] **Dependency injection:** provide the pool, repos and services through `Depends()` (no global pool, no `DB_DSN` import inside functions)
+- [x] **Routers:** thin handlers that parse input, call a service and return a schema. They hold no SQL and no business rules.
+- [x] **Dependency injection:** provide the pool, repos and services through `Depends()` (no global pool, no `DB_DSN` import inside functions)
 - [x] **Strategy pattern:** turn the email/chat/phone fetchers in `async_intake.py` into interchangeable `ChannelFetcher` classes behind one interface
 - [x] **Factory:** a `build_fetchers()` or `get_service()` factory that wires the strategies and services
 - [x] **Transaction handling:** services own the transaction boundary (create, serve and resolve each run in one transaction with their audit event)
@@ -105,23 +105,23 @@ help_desk_app/
 
 ## 5. Testing (target ≥80% on `app/services`)
 
-- [ ] Add `pytest`, `pytest-asyncio`, `pytest-cov`, `httpx` to `requirements-dev.txt`
-- [ ] **Test DB:** a separate database (or schema) created from `schema.sql`, with tables truncated or rolled back between tests. Tests must never touch the 50,000-row dev data.
-- [ ] Remove the hardcoded-count assertions that depend on the seed (`== 2500`, `== 20`) from CI-run tests, or keep them as an optional "seed check" marker
+- [x] Add `pytest`, `pytest-asyncio`, `pytest-cov`, `httpx` to `requirements-dev.txt`
+- [x] **Test DB:** a separate database (or schema) created from `schema.sql`, with tables truncated or rolled back between tests. Tests must never touch the 50,000-row dev data.
+- [x] Remove the hardcoded-count assertions that depend on the seed (`== 2500`, `== 20`) from CI-run tests, or keep them as an optional "seed check" marker
 - [x] Fixtures: `db_pool`, `client` (httpx `AsyncClient` with the app), `admin_user`, `member_a`, `member_b`, `auth_headers(user)`
 - [x] **Unit tests (services, repos mocked):** create, serve, resolve, already-resolved, not-found, invalid agent, role checks, ownership checks
 - [x] **Auth unit tests:** hash and verify, token create and decode, expired token, tampered token, wrong password
-- [ ] **Integration/API tests:** signup, login, refresh, logout, full ticket lifecycle with audit events
+- [x] **Integration/API tests:** signup, login, refresh, logout, full ticket lifecycle with audit events
 - [x] **Security tests:**
   - [x] no token → 401 on every protected route
   - [x] bad or expired token → 401
   - [x] member hitting admin routes → 403
   - [x] member A reading, resolving or listing member B's ticket → 403/404 and absent from lists
   - [x] member sending `role` or `agent_id` in a body is rejected or ignored
-- [ ] Keep and adapt the existing transaction rollback test and intake concurrency and fault-isolation tests
+- [x] Keep and adapt the existing transaction rollback test and intake concurrency and fault-isolation tests
 - [x] **Lab 2:** seed an ownership bug (remove the owner check in `_check_ownership`): 7 tests fail, restoring it makes all pass
 - [ ] Practice finding that bug with the debugger (breakpoint in the dependency and service chain)
-- [ ] Coverage gate: `pytest --cov=app/services --cov-fail-under=80`
+- [x] Coverage gate: `pytest --cov=app/services --cov-fail-under=80`
 
 ---
 

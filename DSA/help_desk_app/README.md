@@ -170,10 +170,14 @@ tests/{unit,integration}/
    Get-Content db\migrations\001_users_and_ownership.sql | docker exec -i helpdesk_db psql -U postgres -d helpdesk
    ```
 
-5. **Run the test suite:**
+5. **Run the test suite** (needs the PostgreSQL container running):
    ```powershell
-   python -m pytest tests/integration -v
+   pip install -r requirements-dev.txt
+   python -m pytest --cov=app/services --cov-fail-under=80
    ```
+   * Integration tests drop and rebuild a separate `helpdesk_test` database (override with `TEST_DATABASE_URL`); dev data is not touched.
+   * Without Docker: `python -m pytest tests/unit tests/api`
+   * Optional read-only checks of the 50k-row dev seed: `python -m pytest -m seed`
 
    
 Time complexity of the diferent functions of help desk class
