@@ -54,3 +54,10 @@ async def test_auth_routes_return_429_after_the_limit(settings, path):
     assert codes == [422, 422, 422]
     assert blocked.status_code == 429
     assert int(blocked.headers["retry-after"]) > 0
+
+
+async def test_health_needs_no_auth(settings):
+    app = create_app(settings, pool=FakePool())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.get("/health")
+    assert r.status_code == 200 and r.json() == {"status": "ok"}

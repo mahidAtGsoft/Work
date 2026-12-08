@@ -82,6 +82,10 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
         ),
     )
 
+    @app.get("/health", tags=["system"])
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(tickets.router)
