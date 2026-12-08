@@ -9,7 +9,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def signup(body: SignupRequest, auth: AuthService = Depends(get_auth_service)):
-    return await auth.signup(body.email, body.password)
+    return dict(await auth.signup(body.email, body.password))
 
 
 @router.post("/login", response_model=TokenResponse)
