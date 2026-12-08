@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
@@ -34,6 +35,16 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
                 await app.state.pool.close()
 
     app = FastAPI(title="Help Desk API", lifespan=lifespan)
+
+    if "*" in settings.cors_origins:
+        raise RuntimeError("CORS_ORIGINS must list explicit origins, not '*'")
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET", "POST"],
+            allow_headers=["Authorization", "Content-Type"],
+        )  # no allow_credentials: auth is a bearer header, not cookies
 
     def _401(request: Request, exc: Exception) -> JSONResponse:
         # detail is deliberately generic; the specific reason stays in the server-side exception
