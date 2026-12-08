@@ -55,8 +55,6 @@ class HelpDesk:
         
         self.undo_stack.append(resolved_record)
         
-        self.undo_stack.append(resolved_record)
-        
         return resolved_record
         
     def undo_action(self):

@@ -13,7 +13,7 @@ def test_raise_ticket():
     
     
     assert "Alice" in desk.unique_customers
-    assert desk.ticket_lookup[1] == (1, "Alice", "Login Issue")
+    assert desk.ticket_lookup[1] == (1, "Alice", "Login issue")
     
 def test_resolve_ticket():
     desk = HelpDesk()
@@ -24,8 +24,8 @@ def test_resolve_ticket():
     desk.raise_ticket(2, "Bob", "Crash on startup")    
     
     resolved = desk.resolve_ticket()
-    assert resolved == (1, "Alice", "login issue")
-    assert desk.head.data == (2,"Bob", "ccrash on startup")
+    assert resolved == (1, "Alice", "Login issue")
+    assert desk.head.data == (2,"Bob", "Crash on startup")
     assert len(desk.resolved_history) == 1
     assert len(desk.undo_stack) == 1
     
