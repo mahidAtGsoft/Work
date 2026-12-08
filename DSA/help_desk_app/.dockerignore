@@ -1,0 +1,9 @@
+# the Dockerfile copies only requirements.txt and app/, this keeps junk and secrets out of the context
+.env
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+tests
+db
+*.md
