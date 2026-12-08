@@ -150,51 +150,54 @@ tests/{unit,integration}/
 
 ## 4. How to Run
 
-### Prerequisites
-* Docker Desktop
-* Python 3.11+
+### Quick start (only Docker needed)
+```powershell
+docker compose up --build
+```
+Then open <http://localhost:8000/docs>. The first start creates the schema and seeds 50,000 tickets.
 
-### Setup & Run
-1. **Start PostgreSQL (auto-runs `schema.sql` and seeds 50,000 tickets on port `5433`):**
-   ```powershell
-   cd db
-   docker compose up -d
-   cd ..
-   ```
+Create the first admin (signup only creates members):
+```powershell
+docker compose exec api python -m app.create_admin admin@example.com
+```
+Try it in `/docs`: `POST /auth/signup` → `POST /auth/login` → **Authorize** with the `access_token` → `POST /tickets`.
 
-2. **Install Python dependencies:**
-   ```powershell
-   pip install asyncpg pytest pytest-asyncio
-   ```
+Settings are optional; copy `.env.example` to `.env` to change them. Without `JWT_SECRET`, a random one is generated
+on each start, so existing tokens stop working after a restart.
 
-3. **Run the SQL queries against the container:**
-   ```powershell
-   Get-Content db\queries.sql | docker exec -i helpdesk_db psql -U postgres -d helpdesk
-   ```
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `JWT_SECRET` | random per start (compose); **required** otherwise | Signs access tokens |
+| `ACCESS_TOKEN_MINUTES` / `REFRESH_TOKEN_DAYS` | 15 / 7 | Token lifetimes |
+| `CORS_ORIGINS` | empty | Allowed browser origins, comma separated |
+| `AUTH_RATE_LIMIT` / `AUTH_RATE_WINDOW_SECONDS` | 10 / 60 | Login and signup attempts per IP |
+| `POSTGRES_PASSWORD`, `DB_PORT`, `API_PORT` | `password`, 5433, 8000 | Compose only; ports bind to localhost |
+| `DATABASE_URL` | local port 5433 | When running on the host |
 
-4. **Run the async intake benchmark & DB insert:**
-   ```powershell
-   python -m app.intake
-   ```
-   API: set `JWT_SECRET` (see `.env.example`), then `uvicorn app.main:create_app --factory` and open `/docs`.
-   Create the first admin: `python -m app.create_admin admin@example.com`.
-   Interactive CLI (temporary, until the API routers replace it): `python -m app.cli`
+Reset the database (deletes its data): `docker compose down -v`
 
-   *Existing database from before Week 3?* Apply the auth schema once:
-   ```powershell
-   Get-Content db\migrations\001_users_and_ownership.sql | docker exec -i helpdesk_db psql -U postgres -d helpdesk
-   ```
+### Development on the host (Python 3.11+)
+```powershell
+docker compose up -d db
+pip install -r requirements-dev.txt
+$env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(48))"
+uvicorn app.main:create_app --factory --reload
+```
+* SQL queries: `Get-Content db\queries.sql | docker compose exec -T db psql -U postgres -d helpdesk`
+* Async intake benchmark: `python -m app.intake`
+* Interactive operator CLI: `python -m app.cli`
+* A database volume created before Week 3 needs the auth schema once:
+  `Get-Content db\migrations\001_users_and_ownership.sql | docker compose exec -T db psql -U postgres -d helpdesk`
 
-5. **Run the test suite** (needs the PostgreSQL container running):
-   ```powershell
-   pip install -r requirements-dev.txt
-   python -m pytest --cov=app/services --cov-fail-under=80
-   ```
-   * Integration tests drop and rebuild a separate `helpdesk_test` database (override with `TEST_DATABASE_URL`); dev data is not touched.
-   * Without Docker: `python -m pytest tests/unit tests/api`
-   * Optional read-only checks of the 50k-row dev seed: `python -m pytest -m seed`
+### Tests (needs the database running)
+```powershell
+python -m pytest --cov=app/services --cov-fail-under=80
+```
+* Integration tests drop and rebuild a separate `helpdesk_test` database (override with `TEST_DATABASE_URL`); dev data is not touched.
+* Without Docker: `python -m pytest tests/unit tests/api`
+* Optional read-only checks of the 50k-row seed: `python -m pytest -m seed`
 
-   
+
 Time complexity of the diferent functions of help desk class
 
 

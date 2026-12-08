@@ -1,5 +1,5 @@
 -- Week 3: apply to an EXISTING database (a fresh `docker compose up` already gets this via schema.sql).
---   Get-Content db\migrations\001_users_and_ownership.sql | docker exec -i helpdesk_db psql -U postgres -d helpdesk
+--   Get-Content db\migrations\001_users_and_ownership.sql | docker compose exec -T db psql -U postgres -d helpdesk
 -- Safe to run more than once.
 
 BEGIN;

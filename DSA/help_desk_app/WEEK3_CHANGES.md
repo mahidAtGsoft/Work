@@ -127,13 +127,13 @@ help_desk_app/
 
 ## 6. Docker and docker-compose
 
-- [ ] `Dockerfile`: `python:3.12-slim`, install requirements first (layer cache), copy the app, run as a non-root user, run `uvicorn`
-- [ ] `.dockerignore` (`__pycache__`, `.pytest_cache`, `.env`, `.git`)
-- [ ] Move or extend compose at the project root with two services: `db` (postgres with a healthcheck) and `api` (`depends_on: db: condition: service_healthy`)
-- [ ] DB credentials and `JWT_SECRET` via `.env` (commit `.env.example` only)
-- [ ] Auto-apply `schema.sql` (and seed) on first start
-- [ ] Decide what to do with the 50,000-row seed: keep it as an optional profile and use a small seed by default so startup is fast
-- [ ] Verify from a **fresh clone**: `cp .env.example .env && docker compose up --build`, then call `/docs`, sign up and log in
+- [x] `Dockerfile`: `python:3.12-slim`, install requirements first (layer cache), copy the app, run as a non-root user, run `uvicorn`
+- [x] `.dockerignore` (`__pycache__`, `.pytest_cache`, `.env`, `.git`)
+- [x] Move or extend compose at the project root with two services: `db` (postgres with a healthcheck) and `api` (`depends_on: db: condition: service_healthy`)
+- [x] DB credentials and `JWT_SECRET` via `.env` (commit `.env.example` only)
+- [x] Auto-apply `schema.sql` (and seed) on first start
+- [x] Decide what to do with the 50,000-row seed: kept as the default, since the database is healthy within seconds
+- [x] Verify from a **fresh clone**: `cp .env.example .env && docker compose up --build`, then call `/docs`, sign up and log in
 
 ---
 
@@ -150,11 +150,11 @@ help_desk_app/
 
 ## 8. Documentation (update `README.md`)
 
-- [ ] Keep the existing Week 1 and 2 sections (ER diagram, benchmarks, async), but move the "How to Run" to the Docker-based flow
+- [x] Keep the existing Week 1 and 2 sections (ER diagram, benchmarks, async), but move the "How to Run" to the Docker-based flow
 - [ ] Add: architecture diagram (router → service → repository → DB)
 - [ ] Add: **auth flow diagram** (signup → hash → login → access + refresh → request → 401 → refresh → logout)
 - [x] Add: role and endpoint matrix (from section 4)
-- [ ] Add: env var table, how to run tests and lint, how to run with docker compose
+- [x] Add: env var table, how to run tests and lint, how to run with docker compose
 - [x] Add: OWASP API Top 10 table
 - [ ] Link `REFACTOR_NOTES.md`
 - [ ] Add a CI status badge
