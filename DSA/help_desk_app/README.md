@@ -133,6 +133,21 @@ tests/{unit,integration}/
 * Another member's ticket returns **404**, not 403, so ticket IDs can't be probed for existence.
 * Ownership is enforced in `TicketService` (not the routers), so no endpoint can forget it.
 
+## OWASP API Security Top 10 (2023) review
+
+| Risk | Status | What is in place / what is still open |
+| :--- | :--- | :--- |
+| API1 Broken Object Level Authorization | Covered | Ownership enforced in `TicketService`; tested for read, list, resolve and events. Open: a member may file a ticket under any `customer_id` (customers aren't linked to users). |
+| API2 Broken Authentication | Partial | argon2id, short-lived JWTs with pinned algorithm, refresh rotation with reuse detection, rate limit on login/signup. Open: no account lockout or MFA; signup's 409 reveals that an email is registered. |
+| API3 Broken Object Property Level Authorization | Covered | Unknown request fields rejected; response models never expose `password_hash`. |
+| API4 Unrestricted Resource Consumption | Partial | Pagination capped at 100, field length limits, auth rate limit. Open: no limit on other routes or on request body size. |
+| API5 Broken Function Level Authorization | Covered | `require_role("admin")` on admin routes, re-checked in the service. |
+| API6 Unrestricted Access to Sensitive Business Flows | Open | A logged-in member can create tickets without limit. |
+| API7 Server Side Request Forgery | Not applicable | The API accepts no URLs and makes no outbound requests from user input. |
+| API8 Security Misconfiguration | Partial | CORS allowlist, no default JWT secret. Open: `/docs` is public, dev DB password is a default, TLS is left to a proxy. |
+| API9 Improper Inventory Management | Partial | OpenAPI generated from code. Open: no API versioning. |
+| API10 Unsafe Consumption of APIs | Not applicable | Intake channels are simulated. Real channel payloads would need validation. |
+
 ## 4. How to Run
 
 ### Prerequisites

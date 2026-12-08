@@ -43,7 +43,7 @@ help_desk_app/
 - [x] **Strategy pattern:** turn the email/chat/phone fetchers in `async_intake.py` into interchangeable `ChannelFetcher` classes behind one interface
 - [x] **Factory:** a `build_fetchers()` or `get_service()` factory that wires the strategies and services
 - [x] **Transaction handling:** services own the transaction boundary (create, serve and resolve each run in one transaction with their audit event)
-- [ ] Fix the **duplicate `undo_stack.append`** in `system.py` (`resolve_ticket` appends the record twice). Cover it with a test, or delete the in-memory class if it is no longer used.
+- [x] Fix the **duplicate `undo_stack.append`** in `system.py` (`resolve_ticket` appends the record twice). Cover it with a test, or delete the in-memory class if it is no longer used.
 - [ ] **Lab 1 write-up:** a `REFACTOR_NOTES.md` listing each change as before → after → SOLID principle
 
 ---
@@ -96,10 +96,10 @@ help_desk_app/
 - [x] Pydantic request schemas with `extra="forbid"` (stops mass assignment, e.g. a member sending `role` or `agent_id`)
 - [x] Response schemas that never include `password_hash`
 - [x] Input validation: length limits on `issue`, positive ints for IDs, email format
-- [ ] CORS: explicit origin allowlist from config (no `*` with credentials)
-- [ ] Rate limiting on `/auth/login` and `/auth/signup` (`slowapi`)
-- [ ] Parameterized SQL everywhere (already true, keep it that way)
-- [ ] **OWASP API Top 10 check:** add a short table in the README (BOLA, broken auth, excessive data exposure, rate limiting, mass assignment, misconfiguration and so on) marking each as covered, not applicable or open
+- [x] CORS: explicit origin allowlist from config (no `*` with credentials)
+- [x] Rate limiting on `/auth/login` and `/auth/signup` (small in-memory limiter)
+- [x] Parameterized SQL everywhere (already true, keep it that way)
+- [x] **OWASP API Top 10 check:** add a short table in the README (BOLA, broken auth, excessive data exposure, rate limiting, mass assignment, misconfiguration and so on) marking each as covered, not applicable or open
 
 ---
 
@@ -153,9 +153,9 @@ help_desk_app/
 - [ ] Keep the existing Week 1 and 2 sections (ER diagram, benchmarks, async), but move the "How to Run" to the Docker-based flow
 - [ ] Add: architecture diagram (router → service → repository → DB)
 - [ ] Add: **auth flow diagram** (signup → hash → login → access + refresh → request → 401 → refresh → logout)
-- [ ] Add: role and endpoint matrix (from section 4)
+- [x] Add: role and endpoint matrix (from section 4)
 - [ ] Add: env var table, how to run tests and lint, how to run with docker compose
-- [ ] Add: OWASP API Top 10 table
+- [x] Add: OWASP API Top 10 table
 - [ ] Link `REFACTOR_NOTES.md`
 - [ ] Add a CI status badge
 
